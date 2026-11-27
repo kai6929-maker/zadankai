@@ -58,8 +58,7 @@
     <h1>龍安本部座談會</h1>
     <p>2027 邁向創立100週年 勇躍前進之年</p>
     <button class="go main" type="button" data-go="look">看座談會安排<small>整張安排表的圖片</small></button>
-    <button class="go" type="button" data-go="fill">支部企劃<small>各部安排御書講師、指導前輩</small></button>
-    <button class="go" type="button" data-go="edit">本部企劃<small>日期、地點、名單、本月設定</small></button>
+    <button class="go" type="button" data-go="app">進入座談會安排<small>支部企劃、本部企劃在裡面</small></button>
     <button id="add" type="button">加到手機桌面</button>
   </div>
 
@@ -71,7 +70,7 @@
     </div>
   </div>
 
-  <div id="wait"><img src="scene.png" alt=""><span>讀取中，請稍等…</span></div>
+  <div id="wait"><img src="scene.png" alt=""><span id="waitText">讀取中，請稍等…</span></div>
   <iframe id="app" title="龍安本部座談會"></iframe>
 
   <div id="shot">
@@ -89,11 +88,29 @@
     var $ = function (id) { return document.getElementById(id); };
     var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 
-    function enter(tab) {
+    var mode = '';
+    var app = $('app');
+    function home() { // 回到首頁
+      mode = '';
+      app.src = 'about:blank'; app.style.display = 'none'; app.style.cssText = '';
+      $('wait').style.display = 'none'; $('shot').style.display = 'none';
+      $('box').style.display = 'block';
+      window.scrollTo(0, 0);
+    }
+    function enter(go) {
+      mode = go;
       $('box').style.display = 'none';
       $('wait').style.display = 'flex';
-      $('app').src = APP + '&tab=' + tab + (tab === 'look' ? '&shot=1' : '');
-      $('app').style.display = 'block';
+      if (go === 'look') { // 在外面直接看圖：App 在背後產生圖片，不用進去
+        $('waitText').textContent = '圖片產生中，請稍等一下…';
+        app.style.cssText = 'display:block; position:fixed; left:-10000px; top:0; width:420px; height:900px; opacity:0; pointer-events:none;';
+        app.src = APP + '&tab=look&shot=1';
+      } else {
+        $('waitText').textContent = '讀取中，請稍等…';
+        app.style.cssText = '';
+        app.src = APP;
+        app.style.display = 'block';
+      }
     }
     Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) {
       b.onclick = function () { enter(b.getAttribute('data-go')); };
@@ -129,6 +146,7 @@
     }
     window.addEventListener('message', function (e) {
       var d = e.data;
+      if (d && d.zt === 'home' && /\.googleusercontent\.com$/.test((e.origin || '').replace(/^https:\/\//, ''))) { home(); return; }
       if (!d || d.zt !== 'poster' || typeof d.url !== 'string' || d.url.indexOf('data:image/') !== 0) return;
       if (!/\.googleusercontent\.com$/.test((e.origin || '').replace(/^https:\/\//, ''))) return;
       fileName = (d.name || fileName).replace(/[\\\/:*?"<>|]/g, ' ');
@@ -139,7 +157,7 @@
       $('shotTip').textContent = canShare ? '按「存到照片」後選「儲存影像」' : '也可以長按圖片儲存';
       $('shot').style.display = 'flex';
     });
-    $('shotClose').onclick = function () { $('shot').style.display = 'none'; };
+    $('shotClose').onclick = function () { if (mode === 'look') home(); else $('shot').style.display = 'none'; };
     $('shotSave').onclick = function () {
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
         navigator.share({ files: [file] }).catch(function () {});
