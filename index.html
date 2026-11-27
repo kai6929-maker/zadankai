@@ -17,8 +17,8 @@
   html, body { margin: 0; height: 100%; }
   body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: #0d3f94;
     background: linear-gradient(180deg, #8fd3f7 0%, #c5eafc 38%, #ffffff 78%) fixed; text-align: center; }
-  .box { position: relative; z-index: 1; max-width: 460px; margin: 0 auto; padding: 56px 22px 40px; }
-  .box img { width: 132px; height: 132px; box-shadow: 0 6px 18px rgba(13, 63, 148, .18); }
+  .box { position: relative; z-index: 1; max-width: 460px; margin: 0 auto; padding: 30px 22px 40px; }
+  .box .art { display: block; width: 100%; max-width: 360px; margin: -10px auto 0; }
   /* 座談會插畫：右下角淡淡的背景 */
   .bg { position: fixed; right: -40px; bottom: -20px; width: 78vw; max-width: 520px; opacity: .13; filter: blur(1.2px) saturate(.6); pointer-events: none; z-index: 0; }
   h1 { margin: 22px 0 4px; font-size: 30px; font-weight: 900; letter-spacing: .05em; }
@@ -53,9 +53,8 @@
 </style>
 </head>
 <body>
-  <img class="bg" id="bg" src="scene.png" alt="">
   <div class="box" id="box">
-    <img src="icon-192.png?v=3" alt="">
+    <img class="art" src="scene.png" alt="">
     <h1>龍安本部座談會</h1>
     <p>2027 邁向創立100週年 勇躍前進之年</p>
     <button class="go main" type="button" data-go="look">看座談會安排<small>整張安排表的圖片</small></button>
@@ -91,7 +90,7 @@
     var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 
     function enter(tab) {
-      $('box').style.display = 'none'; $('bg').style.display = 'none';
+      $('box').style.display = 'none';
       $('wait').style.display = 'flex';
       $('app').src = APP + '&tab=' + tab + (tab === 'look' ? '&shot=1' : '');
       $('app').style.display = 'block';
