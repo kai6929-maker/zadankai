@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>龍安本部座談會</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="座談會">
@@ -17,9 +17,11 @@
   html, body { margin: 0; height: 100%; }
   body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: #0d3f94;
     background: linear-gradient(180deg, #8fd3f7 0%, #c5eafc 38%, #ffffff 78%) fixed; text-align: center; }
-  .box { max-width: 460px; margin: 0 auto; padding: 40px 22px 40px; }
-  .box img { display: block; width: 100%; max-width: 380px; margin: 0 auto; }
-  h1 { margin: 10px 0 4px; font-size: 30px; font-weight: 900; letter-spacing: .05em; }
+  .box { position: relative; z-index: 1; max-width: 460px; margin: 0 auto; padding: 56px 22px 40px; }
+  .box img { width: 132px; height: 132px; box-shadow: 0 6px 18px rgba(13, 63, 148, .18); }
+  /* 座談會插畫：右下角淡淡的背景 */
+  .bg { position: fixed; right: -40px; bottom: -20px; width: 78vw; max-width: 520px; opacity: .13; filter: blur(1.2px) saturate(.6); pointer-events: none; z-index: 0; }
+  h1 { margin: 22px 0 4px; font-size: 30px; font-weight: 900; letter-spacing: .05em; }
   p { margin: 0 0 26px; font-size: 17px; font-weight: 700; color: #1565c0; }
   button { display: block; width: 100%; font: inherit; font-size: 20px; font-weight: 700; padding: 16px; border: 0; cursor: pointer; }
   #go { background: #0d3f94; color: #fff; }
@@ -44,8 +46,9 @@
 </style>
 </head>
 <body>
+  <img class="bg" id="bg" src="scene.png" alt="">
   <div class="box" id="box">
-    <img src="scene.png" alt="">
+    <img src="icon-192.png?v=3" alt="">
     <h1>龍安本部座談會</h1>
     <p>2027 邁向創立100週年 勇躍前進之年</p>
     <button id="go" type="button">進入座談會安排</button>
@@ -78,7 +81,7 @@
     var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 
     function enter() {
-      $('box').style.display = 'none';
+      $('box').style.display = 'none'; $('bg').style.display = 'none';
       $('app').src = APP;
       $('app').style.display = 'block';
     }
