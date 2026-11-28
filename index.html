@@ -42,6 +42,13 @@
   #help h2 { margin: 0 0 12px; font-size: 22px; }
   #help ol { margin: 0; padding-left: 24px; font-size: 19px; line-height: 1.9; }
   #help b { background: #eaf5fd; padding: 1px 6px; }
+  #help li { margin-bottom: 10px; }
+  /* iPhone 上看到的圖案 */
+  .ic { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin: 0 4px; }
+  .ic svg { width: 30px; height: 30px; }
+  .ic.row { gap: 8px; padding: 6px 12px; background: #f2f2f7; color: #000; font-size: 17px; font-weight: 500; }
+  .ic.row svg { width: 24px; height: 24px; }
+  .ic.add { padding: 2px 10px; color: #0a84ff; font-weight: 700; font-size: 19px; border: 1.5px solid #c7c7cc; }
   #help button { margin-top: 18px; background: #0d3f94; color: #fff; }
 
   /* App 本體：放在外框裡，就不會出現 Google 的提示列 */
@@ -94,7 +101,7 @@
     var $ = function (id) { return document.getElementById(id); };
     var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 
-    var BUILD = '9'; // 每次改版加 1：手機抓到舊版時會自動換成新版
+    var BUILD = '10'; // 每次改版加 1：手機抓到舊版時會自動換成新版
     var mode = '', timer = 0, done = false;
     var app = $('app');
     function stopTimer() { if (timer) { clearTimeout(timer); timer = 0; } }
@@ -163,7 +170,7 @@
     }
     add.onclick = function () {
       if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; }); return; }
-      if (isIOS) showSteps(['點畫面下方的 <b>分享</b> 按鈕（方框加向上箭頭）', '往下找到 <b>加入主畫面</b>，點它', '右上角按 <b>加入</b>，完成']);
+      if (isIOS) showSteps(['點畫面下方的分享按鈕 <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A1.5 1.5 0 0 0 5 10.5v9A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 17.5 9H16"/><path d="M12 14V3"/><path d="M8.5 6.5 12 3l3.5 3.5"/></svg></span>', '往下滑，點 <span class="ic row">加入主畫面<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>', '右上角按 <span class="ic add">加入</span>，完成']);
       else showSteps(['點瀏覽器右上角的 <b>⋮</b> 選單', '選 <b>加到主畫面</b> 或 <b>安裝應用程式</b>', '按 <b>安裝</b>，完成']);
     };
     $('ok').onclick = function () { help.style.display = 'none'; };
