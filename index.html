@@ -32,6 +32,10 @@
   /* 讀取中：淡淡的座談會插畫 */
   #wait { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; flex-direction: column; background: #f7fcff; }
   #wait img { width: 80vw; max-width: 520px; opacity: .16; filter: blur(1px) saturate(.6); }
+  #waitBtns { display: none; gap: 10px; margin-top: 18px; width: 80vw; max-width: 360px; }
+  #waitBtns button { flex: 1; font-size: 18px; padding: 13px; }
+  #retry { background: #0d3f94; color: #fff; }
+  #goHome { background: #fff; color: #0d3f94; border: 1.5px solid #0d3f94; }
   #wait span { margin-top: 14px; font-size: 17px; font-weight: 700; color: #5b6f8f; }
   #help { display: none; position: fixed; inset: 0; background: rgba(13, 63, 148, .55); align-items: flex-end; justify-content: center; text-align: left; z-index: 5; }
   #help .sheet { background: #fff; width: 100%; max-width: 520px; padding: 22px 20px 28px; }
@@ -70,7 +74,9 @@
     </div>
   </div>
 
-  <div id="wait"><img src="scene.png" alt=""><span id="waitText">讀取中，請稍等…</span></div>
+  <div id="wait"><img src="scene.png" alt=""><span id="waitText">讀取中，請稍等…</span>
+    <div id="waitBtns"><button id="retry" type="button">再試一次</button><button id="goHome" type="button">回首頁</button></div>
+  </div>
   <iframe id="app" title="龍安本部座談會"></iframe>
 
   <div id="shot">
@@ -88,30 +94,56 @@
     var $ = function (id) { return document.getElementById(id); };
     var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 
-    var mode = '';
+    var BUILD = '9'; // 每次改版加 1：手機抓到舊版時會自動換成新版
+    var mode = '', timer = 0, done = false;
     var app = $('app');
+    function stopTimer() { if (timer) { clearTimeout(timer); timer = 0; } }
     function home() { // 回到首頁
-      mode = '';
-      app.src = 'about:blank'; app.style.display = 'none'; app.style.cssText = '';
-      $('wait').style.display = 'none'; $('shot').style.display = 'none';
+      mode = ''; done = false; stopTimer();
+      app.src = 'about:blank'; app.style.cssText = 'display:none';
+      $('wait').style.display = 'none'; $('shot').style.display = 'none'; $('waitBtns').style.display = 'none';
       $('box').style.display = 'block';
       window.scrollTo(0, 0);
     }
-    function enter(go) {
-      mode = go;
-      $('box').style.display = 'none';
+    function slow(text) { // 太久或失敗：讓使用者可以再試或回首頁
+      stopTimer();
+      app.style.cssText = 'display:none';
+      $('waitText').textContent = text;
+      $('waitBtns').style.display = 'flex';
       $('wait').style.display = 'flex';
-      if (go === 'look') { // 在外面直接看圖：App 在背後產生圖片，不用進去
-        $('waitText').textContent = '圖片產生中，請稍等一下…';
-        app.style.cssText = 'display:block; position:fixed; left:-10000px; top:0; width:420px; height:900px; opacity:0; pointer-events:none;';
-        app.src = APP + '&tab=look&shot=1';
+    }
+    function enter(go) {
+      mode = go; done = false; stopTimer();
+      $('box').style.display = 'none';
+      $('waitBtns').style.display = 'none';
+      $('wait').style.display = 'flex';
+      // App 先藏起來在背後讀取，讀好了才出現，不會看到空白或半張畫面
+      app.style.cssText = 'display:block; position:fixed; left:-10000px; top:0; width:420px; height:900px; opacity:0; pointer-events:none;';
+      if (go === 'look') {
+        $('waitText').textContent = '一覽表產生中，請稍等一下…';
+        app.src = APP + '&tab=look&shot=1&t=' + Date.now();
       } else {
         $('waitText').textContent = '讀取中，請稍等…';
-        app.style.cssText = '';
-        app.src = APP;
-        app.style.display = 'block';
+        app.src = APP + '&t=' + Date.now();
       }
+      timer = setTimeout(function () { if (!done) slow('網路比較慢，請再試一次'); }, 30000);
     }
+    function ready() { // App 讀好了
+      if (mode !== 'app' || done) return;
+      done = true; stopTimer();
+      app.style.cssText = '';
+      app.style.display = 'block';
+      $('wait').style.display = 'none';
+    }
+    $('retry').onclick = function () { enter(mode || 'look'); };
+    $('goHome').onclick = home;
+    // 自動檢查有沒有新版（只在首頁時檢查）
+    try {
+      fetch('./?b=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        var m = t.match(/var BUILD = '(\d+)'/);
+        if (m && m[1] !== BUILD && !mode) location.replace('./?v=' + m[1]);
+      }).catch(function () {});
+    } catch (e) {}
     Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) {
       b.onclick = function () { enter(b.getAttribute('data-go')); };
     });
@@ -146,9 +178,12 @@
     }
     window.addEventListener('message', function (e) {
       var d = e.data;
-      if (d && d.zt === 'home' && /\.googleusercontent\.com$/.test((e.origin || '').replace(/^https:\/\//, ''))) { home(); return; }
-      if (!d || d.zt !== 'poster' || typeof d.url !== 'string' || d.url.indexOf('data:image/') !== 0) return;
-      if (!/\.googleusercontent\.com$/.test((e.origin || '').replace(/^https:\/\//, ''))) return;
+      if (!d || !/\.googleusercontent\.com$/.test((e.origin || '').replace(/^https:\/\//, ''))) return;
+      if (d.zt === 'home') { home(); return; }
+      if (d.zt === 'ready') { ready(); return; }
+      if (d.zt === 'err') { if (!done || mode === 'look') slow('讀取失敗，請再試一次'); return; }
+      if (d.zt !== 'poster' || typeof d.url !== 'string' || d.url.indexOf('data:image/') !== 0) return;
+      if (mode === 'look') { done = true; stopTimer(); }
       fileName = (d.name || fileName).replace(/[\\\/:*?"<>|]/g, ' ');
       file = toFile(d.url, fileName);
       $('shotImg').src = d.url;
